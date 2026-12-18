@@ -1,0 +1,646 @@
+/* Full-window orbital view */
+#satellite {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: auto;
+  transition: scale 0.36s var(--ease);
+}
+#satellite[hidden] {
+  display: none;
+}
+#satellite[inert] {
+  pointer-events: none;
+}
+#satellite:hover {
+  scale: 1.06;
+}
+#satellite img {
+  width: 100%;
+  pointer-events: none;
+}
+#satellite span {
+  position: absolute;
+  top: 106%;
+  font-size: clamp(11px, 0.9vw, 17px);
+  text-shadow: 0 1px 5px #070810;
+  color: #ccc9e1;
+  transition: opacity 0.3s;
+}
+#satellite.transit:not(:hover, :focus-visible) span {
+  opacity: 0;
+}
+#satellite:hover span {
+  color: white;
+}
+#orrery,
+.deep-sky,
+#paths,
+#worlds,
+#destinations {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#orrery {
+  visibility: hidden;
+  opacity: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: #03040b;
+  transition:
+    visibility 0.7s,
+    opacity 0.7s;
+}
+.deep-sky {
+  pointer-events: none;
+  background:
+    linear-gradient(174deg, #050613d1, #060916a6 50%, #050611df),
+    url(assets/milkyway.webp) center/cover;
+  opacity: 0.49;
+  will-change: transform;
+}
+#orrery.aiming {
+  cursor: pointer;
+}
+#orrery.turning {
+  cursor: grabbing;
+}
+.in-system #orrery {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+.in-system nav [data-panel='solar'] {
+  color: #fff;
+}
+#space {
+  transition:
+    opacity 0.45s,
+    visibility 0.45s;
+}
+.in-system :is(#space, #intro, #deck, #hint, #pullout) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.in-system .camera-tools {
+  right: 2.35vw;
+  top: 50%;
+}
+#paths,
+#worlds,
+#destinations,
+.map-heading {
+  pointer-events: none;
+}
+.destination {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 0;
+  width: 0;
+  white-space: nowrap;
+  color: #f3f3fa;
+  font-size: clamp(13px, 1vw, 18px);
+  transition: none;
+  font-weight: 470;
+}
+.destination[hidden],
+.stop[hidden] {
+  display: none;
+}
+.destination span {
+  position: absolute;
+  padding: 2px 6px;
+  line-height: 1.25;
+  text-shadow:
+    0 1px 3px #02020c,
+    0 0 6px #050511,
+    0 0 14px #040511;
+  transition:
+    opacity 0.18s,
+    color 0.2s;
+}
+.destination:focus-visible {
+  outline: none;
+}
+.destination:is(.lit, :focus-visible) span {
+  color: var(--violet);
+}
+.destination:focus-visible i {
+  position: absolute;
+  width: var(--hit);
+  height: var(--hit);
+  border: 1px solid var(--violet);
+  border-radius: 50%;
+}
+.map-heading {
+  position: absolute;
+  left: var(--edge);
+  top: max(105px, 14dvh);
+  text-shadow:
+    0 2px 7px #050511,
+    0 0 20px #050511;
+  transition: opacity 0.38s;
+}
+.map-heading h2 {
+  font-size: clamp(28px, 2.65vw, 58px);
+  font-weight: 450;
+  letter-spacing: -0.048em;
+}
+.map-heading p {
+  color: #c4c5d5;
+  font-size: clamp(13px, 1.02vw, 17px);
+  margin-top: 4px;
+}
+.in-system .map-heading {
+  animation: appear 0.7s 0.22s var(--ease) backwards;
+}
+.map-footer {
+  cursor: default;
+  position: absolute;
+  bottom: 4.2dvh;
+  left: var(--edge);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.map-footer > * {
+  pointer-events: auto;
+}
+.map-footer button {
+  font-size: clamp(14px, 1.05vw, 18px);
+}
+#toGalaxy {
+  min-height: 44px;
+  gap: 12px;
+  text-shadow: 0 0 8px black;
+}
+#toGalaxy svg {
+  transition: translate 0.4s var(--ease);
+}
+#toGalaxy:hover svg {
+  translate: -5px 0;
+}
+.flight-tips {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  font-size: clamp(12px, 0.95vw, 16px);
+  color: #b2b2c3;
+  pointer-events: none;
+}
+.flight-tips span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.flight-tips svg {
+  width: 18px;
+}
+.tempo {
+  display: flex;
+  align-items: center;
+  border-radius: 50px;
+  border: var(--border);
+  background: #0e0f1a80;
+  backdrop-filter: blur(14px);
+}
+.tempo button {
+  width: 48px;
+  height: 42px;
+  font-variant-numeric: tabular-nums;
+  border-radius: 50px;
+}
+.tempo button:hover {
+  color: var(--violet);
+}
+.tempo button + button {
+  position: relative;
+  padding-right: 4px;
+}
+.tempo button + button:before {
+  content: '';
+  position: absolute;
+  inset: 12px auto 12px 0;
+  width: 1px;
+  background: #ffffff42;
+}
+.in-system .map-footer {
+  animation: settle 0.6s 0.33s var(--ease) backwards;
+}
+#pullout {
+  display: none;
+  position: absolute;
+  top: calc(max(3.7vh, 22px) + 55px);
+  left: var(--edge);
+  color: #c9bfdc;
+  font-size: 14px;
+  padding: 8px 0;
+  gap: 9px;
+}
+#pullout:hover {
+  color: #fff;
+}
+.local:not(.focus, .in-system) #pullout {
+  display: inline-flex;
+  animation: appear 0.52s var(--ease);
+}
+#pullout svg {
+  width: 19px;
+}
+#atlas #intro .actions [data-panel='info'].circle svg {
+  width: 23px;
+}
+#intro .actions .circle {
+  background: #0d0c1760;
+}
+/* The route stays under the pointer, even across the wraparound seam. */
+#deck {
+  bottom: 3.35dvh;
+  right: var(--edge);
+  --ball: clamp(48px, 7.15vh, 88px);
+}
+#deck .railHead {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 1dvh;
+}
+#dragTip {
+  color: #bab8c8;
+  font-size: clamp(13px, 0.98vw, 17px);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#dragTip svg {
+  color: var(--violet);
+  width: 23px;
+  height: 23px;
+}
+#tour {
+  padding-right: 0;
+}
+#ribbon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  isolation: isolate;
+}
+#ribbon .circle {
+  width: clamp(34px, 2.6vw, 48px);
+  height: auto;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  background: #0b0b1550;
+  margin-bottom: 24px;
+}
+#ribbon .circle svg {
+  width: 17px;
+  transition: translate 0.35s var(--ease);
+}
+#prev:hover svg {
+  translate: -2px 0;
+}
+#next:hover svg {
+  translate: 2px 0;
+}
+#track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: calc(var(--ball) * 1.38 + 30px);
+  cursor: grab;
+  overflow: clip;
+  touch-action: none;
+  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent);
+}
+#track:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 13px);
+  height: 1px;
+  background: linear-gradient(90deg, #c9c5e20d, #aaa3c95c 35%, #b699fc9e 50%, #aaa3c95c 65%, #c9c5e20d);
+}
+#track:after {
+  content: '';
+  position: absolute;
+  top: calc(50% - 15px);
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: repeating-linear-gradient(
+    to right,
+    transparent 0 calc(var(--step) / 8 - 1px),
+    #e6dbff38 calc(var(--step) / 8 - 1px) calc(var(--step) / 8)
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+.stop {
+  position: absolute;
+  width: var(--step);
+  height: 100%;
+  top: 0;
+  left: calc(50% - var(--step) / 2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  cursor: grab;
+  --near: 0;
+  transition: none;
+}
+.stop:active,
+.moving,
+.moving * {
+  cursor: grabbing !important;
+  scale: 1;
+}
+.stop:focus-visible {
+  outline-offset: -3px;
+  border-radius: 16px;
+}
+.orb {
+  position: absolute;
+  top: calc(50% - 13px);
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: min(var(--ball), var(--step) * 0.61);
+  aspect-ratio: 1;
+  pointer-events: none;
+  isolation: isolate;
+  background: radial-gradient(circle, #080812 12%, #080812ab 39%, transparent 70%);
+}
+.orb img {
+  position: absolute;
+  width: calc(100% * var(--size));
+  scale: calc(0.88 + 0.24 * var(--near));
+  filter: drop-shadow(0 0 9px #04040a);
+  transition: transform 0.48s var(--ease);
+}
+.orb img.blue {
+  filter: grayscale(1) sepia(1) saturate(4) hue-rotate(178deg) brightness(1.55);
+}
+.stop[data-place='milkyway'] img,
+.stop[data-place='orion'] img,
+.stop[data-place='blackhole'] img {
+  mask-image: radial-gradient(circle, black 28%, transparent 67%);
+}
+.stop[data-place='sun'] img,
+.stop[data-place='sirius'] img {
+  mask-image: radial-gradient(circle, black 56%, transparent 70%);
+}
+.orb:before,
+.orb:after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+}
+.orb:before {
+  z-index: -1;
+  inset: -44%;
+  background: radial-gradient(closest-side, var(--accent), transparent);
+  opacity: calc(0.17 + var(--near) * 0.29);
+}
+.orb:after {
+  inset: -12%;
+  opacity: var(--near);
+  border: 1px solid #dbd0ffb3;
+  box-shadow:
+    0 0 0 4px #d3c5ff0c,
+    inset 0 0 15px #cdb8ff18;
+}
+.caption {
+  position: absolute;
+  bottom: 1px;
+  font-size: clamp(12px, 0.96vw, 17px);
+  white-space: nowrap;
+  font-weight: 430;
+  color: #c3bfcd;
+  letter-spacing: -0.012em;
+  transition: color 0.2s;
+  pointer-events: none;
+}
+.stop.chosen .caption {
+  color: white;
+  font-weight: 550;
+}
+@media (hover: hover) {
+  #ribbon .circle:hover {
+    border-color: #eee3ff80;
+    background: #a991fb20;
+  }
+  #track:not(.moving) .stop:hover img {
+    transform: translateY(-3px) scale(1.12);
+  }
+  .stop:hover .caption {
+    color: #fff;
+  }
+}
+@media (max-width: 950px) {
+  .flight-tips {
+    display: none;
+  }
+  .map-heading {
+    top: 12vh;
+  }
+  .map-heading h2 {
+    font-size: 25px;
+  }
+  #deck {
+    --ball: min(7.3vh, 58px);
+  }
+  #dragTip {
+    font-size: 12px;
+  }
+}
+@media (orientation: portrait) {
+  .map-heading {
+    top: 10dvh;
+    right: var(--edge);
+    text-align: center;
+  }
+  .map-heading h2 {
+    font-size: clamp(24px, 5.5vw, 36px);
+  }
+  .map-heading p {
+    margin-top: 1px;
+    font-size: 13px;
+  }
+  .map-footer {
+    bottom: max(2.5dvh, env(safe-area-inset-bottom));
+  }
+  .in-system .camera-tools {
+    top: auto;
+    bottom: 12dvh;
+    right: var(--edge);
+    transform: none;
+  }
+  .destination {
+    font-size: clamp(11px, 2.8vw, 15px);
+  }
+  .tempo button {
+    height: 38px;
+    width: 44px;
+  }
+  #deck {
+    --ball: clamp(37px, 6dvh, 64px);
+    bottom: max(2.2dvh, env(safe-area-inset-bottom));
+  }
+  #deck .railHead {
+    margin-bottom: 0;
+  }
+  #ribbon {
+    gap: 2px;
+  }
+  #ribbon .circle {
+    width: 30px;
+  }
+  #track {
+    height: calc(var(--ball) * 1.4 + 26px);
+  }
+  .caption {
+    font-size: 11px;
+  }
+  #tour {
+    font-size: 12px;
+    padding-block: 5px;
+    gap: 6px;
+  }
+  #tour svg {
+    width: 23px;
+    height: 23px;
+  }
+  #dragTip svg {
+    width: 18px;
+  }
+  #pullout {
+    top: auto;
+    bottom: calc(2.2dvh + var(--ball) * 1.4 + 70px);
+    left: auto;
+    right: var(--edge);
+    font-size: 12px;
+    padding: 5px 0;
+  }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  #deck {
+    left: 4.4vw;
+    right: 4.4vw;
+  }
+  #deck .railHead {
+    margin-inline: 1.6vw;
+  }
+  .local:not(.focus, .in-system) #pullout {
+    top: 9dvh;
+    bottom: auto;
+    left: var(--edge);
+    right: auto;
+  }
+  #pullout {
+    border-radius: 30px;
+    background: #08081166;
+    padding: 6px 10px;
+  }
+  #intro .actions {
+    gap: 10px;
+  }
+  #intro .primary {
+    padding-inline: 20px;
+    gap: 13px;
+  }
+}
+@media (max-height: 660px) and (orientation: portrait) {
+  #deck {
+    bottom: 1.3dvh;
+    --ball: 5.9dvh;
+  }
+  .map-heading {
+    top: 10dvh;
+  }
+  .map-heading p {
+    display: none;
+  }
+  #intro .actions {
+    gap: 7px;
+  }
+  #intro .actions .primary {
+    font-size: 14px;
+    padding-inline: 16px;
+  }
+  #deck .railHead {
+    height: 26px;
+  }
+  #track {
+    height: calc(var(--ball) * 1.32 + 24px);
+  }
+  #dragTip {
+    font-size: 11px;
+  }
+  .local:not(.focus, .in-system) #pullout {
+    top: 10.5dvh;
+  }
+}
+@media (max-height: 610px) and (orientation: landscape) {
+  #deck {
+    --ball: 8dvh;
+    bottom: 1.9dvh;
+  }
+  #track {
+    height: calc(var(--ball) * 1.4 + 18px);
+  }
+  #ribbon .circle {
+    margin-bottom: 20px;
+  }
+  .caption {
+    font-size: 10px;
+  }
+  .map-heading {
+    top: 17dvh;
+  }
+  .map-heading h2 {
+    font-size: 20px;
+  }
+  .map-heading p,
+  .flight-tips {
+    display: none;
+  }
+  .map-footer {
+    bottom: 2dvh;
+  }
+  #pullout {
+    top: 13dvh;
+    font-size: 12px;
+  }
+  #intro .actions {
+    gap: 8px;
+  }
+  #intro .actions .primary {
+    padding-inline: 14px;
+    gap: 10px;
+  }
+  #deck .railHead {
+    height: 24px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  #deck .railHead {
+    display: none;
+  }
+  .destination {
+    font-size: 11px;
+  }
+}
